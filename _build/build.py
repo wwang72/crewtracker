@@ -2,7 +2,7 @@
 Without SUPPORT_EMAIL the contact links go to the policy on the older Google Site, which names the address."""
 import os, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = 'https://wwang72.github.io/crewtracker/'
+SITE = 'https://crew-tracker.com/'
 MAIL = os.environ.get('SUPPORT_EMAIL', '').strip()
 CONTACT = f'<a href="mailto:{MAIL}">{MAIL}</a>' if MAIL else '<a href="https://sites.google.com/view/crewtracker/privacy">Contact details</a>'
 
