@@ -11,6 +11,7 @@ def head(title, desc, up, path=''):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==='http:'&&location.hostname.endsWith('crew-tracker.com'))location.replace('https:'+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
