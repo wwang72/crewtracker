@@ -1,10 +1,13 @@
 """Builds the site. Run: SUPPORT_EMAIL=... python3 -I _build/build.py
-Without SUPPORT_EMAIL the contact links go to the policy on the older Google Site, which names the address."""
-import os, pathlib
+Without SUPPORT_EMAIL the site keeps the contact link it already has."""
+import os, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://crew-tracker.com/'
 MAIL = os.environ.get('SUPPORT_EMAIL', '').strip()
-CONTACT = f'<a href="mailto:{MAIL}">{MAIL}</a>' if MAIL else '<a href="https://sites.google.com/view/crewtracker/privacy">Contact details</a>'
+if MAIL:
+    CONTACT = f'<a href="mailto:{MAIL}">{MAIL}</a>'
+else:
+    CONTACT = re.search(r'<p>An app by CPP Automation Technology</p>(<a .*?</a>)', (ROOT / 'index.html').read_text())[1]
 
 def head(title, desc, up, path=''):
     return f'''<!doctype html>
@@ -30,7 +33,7 @@ def bar(up):
 def foot(up):
     return f'''<footer class="band"><div class="in">
 <div><b>CrewTracker</b><p>An app by CPP Automation Technology</p>{CONTACT}</div>
-<nav><a href="{up}privacy/">Privacy policy</a><a href="{up}delete-account/">Delete your account</a></nav>
+<nav><a href="{up}privacy/">Privacy policy</a><a href="{up}terms/">Terms of service</a><a href="{up}delete-account/">Delete your account</a></nav>
 </div></footer>
 </body></html>
 '''
@@ -103,8 +106,10 @@ HOME = head('CrewTracker: work hours that log themselves', 'Employee time tracki
 ''' + foot('')
 (ROOT / 'index.html').write_text(HOME)
 
-for slug, title, desc in (('privacy', 'CrewTracker privacy policy', 'What CrewTracker collects, who can see it and how to have it deleted.'),
+for slug, title, desc in (('terms', 'CrewTracker terms of service', 'The rules for using CrewTracker, for bosses and workers.'),
+                          ('privacy', 'CrewTracker privacy policy', 'What CrewTracker collects, who can see it and how to have it deleted.'),
                           ('delete-account', 'Delete your CrewTracker account', 'How to delete your CrewTracker account, and what is deleted.')):
+    (ROOT / slug).mkdir(exist_ok=True)
     body = (ROOT / '_build' / f'{slug}.html').read_text().replace('{{CONTACT}}', CONTACT)
     (ROOT / slug / 'index.html').write_text(head(title, desc, '../', slug + '/') + f'\n<body class="doc"><div class="top">{bar("../")}</div><div class="page"><main>{body}</main></div>' + foot('../'))
-print('Built. Contact address:', 'set' if MAIL else 'not set')
+print('Built. Contact address:', 'new' if MAIL else 'kept')
